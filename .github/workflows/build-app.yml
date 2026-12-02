@@ -19,7 +19,7 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
@@ -33,23 +33,52 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@v4
 
-  # JOB 2: Native Android APK via Capacitor 8 (No Android Studio Needed)
+  # JOB 2: Native Android APK via Capacitor 8 (Self-Healing Config)
   build-android-apk:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Setup Node.js 22
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 22
 
-      - name: Setup Java 21 (Required by Capacitor 8 / Gradle)
-        uses: actions/setup-java@v4
+      - name: Setup Java 21
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 21
+
+      - name: Ensure package.json & capacitor.config.json exist
+        run: |
+          node -e '
+            const fs = require("fs");
+            const needsPkg = !fs.existsSync("package.json") || !fs.readFileSync("package.json", "utf8").includes("@capacitor/android");
+            if (needsPkg) {
+              fs.writeFileSync("package.json", JSON.stringify({
+                name: "motion-capture-character-studio",
+                version: "1.0.0",
+                private: true,
+                dependencies: {
+                  "@capacitor/android": "^8.0.0",
+                  "@capacitor/core": "^8.0.0"
+                },
+                devDependencies: {
+                  "@capacitor/cli": "^8.0.0"
+                }
+              }, null, 2));
+            }
+            if (!fs.existsSync("capacitor.config.json")) {
+              fs.writeFileSync("capacitor.config.json", JSON.stringify({
+                appId: "com.mocapstudio.character",
+                appName: "MoCap Character Studio",
+                webDir: "www",
+                server: { androidScheme: "https" }
+              }, null, 2));
+            }
+          '
 
       - name: Install Capacitor dependencies
         run: npm install
