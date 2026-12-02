@@ -1,0 +1,14 @@
+{
+  "appId": "com.mocapstudio.character",
+  "appName": "MoCap Character Studio",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https",
+    "cleartext": false
+  },
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": true
+  }
+}
